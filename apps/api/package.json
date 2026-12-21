@@ -1,0 +1,28 @@
+{
+  "name": "@bp/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "local": "tsx scripts/local-server.ts",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply blankpage --local",
+    "db:migrate:remote": "wrangler d1 migrations apply blankpage --remote",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bp/core": "0.1.0",
+    "hono": "^4.13.27",
+    "marked": "^18.4.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@hono/node-server": "^1.19.0",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.176.0"
+  }
+}

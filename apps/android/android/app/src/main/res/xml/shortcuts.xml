@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_page"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_page"
+        android:shortcutLongLabel="@string/shortcut_new_page">
+        <intent
+            android:action="com.bpdred.page.NEW_PAGE"
+            android:targetPackage="com.bpdred.page"
+            android:targetClass="com.bpdred.page.MainActivity" />
+    </shortcut>
+</shortcuts>

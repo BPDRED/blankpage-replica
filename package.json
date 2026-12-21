@@ -1,0 +1,28 @@
+{
+  "name": "blankpage-replica",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Personal blank.page-style notes app: web, Android, macOS and Windows, offline-first with sync",
+  "workspaces": [
+    "packages/*",
+    "apps/web",
+    "apps/api",
+    "apps/android",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "build": "npm run build -w packages/core && npm run build -w apps/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build:app": "npm run build:app -w apps/web",
+    "android": "npm run build:app && npm run sync -w apps/android",
+    "desktop:dev": "npm run dev -w apps/desktop",
+    "desktop:build": "npm run build:app && npm run build -w apps/desktop",
+    "e2e": "node apps/web/e2e/run.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
