@@ -10,3 +10,4 @@ apps/android/android/.gradle/
 coverage/
 apps/api/.local/
 apps/web/dist-app/
+apps/desktop/src-tauri/gen/

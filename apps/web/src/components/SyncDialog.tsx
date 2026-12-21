@@ -18,7 +18,7 @@ export function SyncDialog(props: { onClose: () => void; restartLoop: () => void
     setTesting('Checking…');
     try {
       const base = url.replace(/\/+$/, '');
-      const res = await fetch(`${base}/api/sync/pull?cursor=0&limit=1`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: token ? 'omit' : 'include' });
+      const res = await fetch(`${base}/api/sync/pull?cursor=0&limit=1`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'omit' });
       setTesting(res.ok ? 'Connected.' : res.status === 401 ? 'The server refused the token.' : `The server answered ${res.status}.`);
     } catch {
       setTesting('Could not reach the server.');
@@ -78,7 +78,7 @@ export function SyncDialog(props: { onClose: () => void; restartLoop: () => void
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://api.example.com  or  http://localhost:8787" />
         </label>
         <label className="field">
-          <span>Sync token (leave empty when using Cloudflare Access in the browser)</span>
+          <span>Sync token (the SYNC_TOKEN of your server; empty for a local test server)</span>
           <input value={token} type="password" onChange={(e) => setToken(e.target.value)} placeholder="Token from your server" autoComplete="off" />
         </label>
         <label className="field inline">

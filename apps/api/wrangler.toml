@@ -6,13 +6,11 @@ compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-# Comma-separated emails allowed through Cloudflare Access (checked again here).
-ALLOWED_EMAILS = ""
 # Origins allowed to call the API from a browser (your Pages domain, app schemes).
 ALLOWED_ORIGINS = "http://localhost:5173,capacitor://localhost,https://localhost,tauri://localhost,http://tauri.localhost"
 
-# Secrets (set with `wrangler secret put SYNC_TOKEN`): a long random token the apps send
-# as "Authorization: Bearer <token>" when they are not behind Cloudflare Access.
+# Secret (set with `wrangler secret put SYNC_TOKEN`): a long random token (16+ characters)
+# that every app sends as "Authorization: Bearer <token>". Without it the API refuses everything.
 
 [[d1_databases]]
 binding = "DB"

@@ -22,7 +22,6 @@ export interface Env {
   DB: D1Like;
   FILES: BucketLike;
   SYNC_TOKEN?: string;
-  ALLOWED_EMAILS?: string;
   ALLOWED_ORIGINS?: string;
   /** "1" only for the local dev server: no auth. */
   DEV_OPEN?: string;

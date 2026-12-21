@@ -34,7 +34,7 @@ export async function api(path: string, init: RequestInit = {}): Promise<Respons
   const headers = new Headers(init.headers);
   if (syncToken) headers.set('Authorization', `Bearer ${syncToken}`);
   if (init.body && typeof init.body === 'string' && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  const res = await fetch(apiBase() + path, { ...init, headers, credentials: syncToken ? 'omit' : 'include' });
+  const res = await fetch(apiBase() + path, { ...init, headers, credentials: 'omit' });
   if (res.status === 401) throw new Error('The sync server refused the token. Check Sync settings.');
   return res;
 }

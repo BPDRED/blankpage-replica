@@ -37,16 +37,14 @@ export function createApp() {
     })(c, next);
   });
 
-  // Auth: a bearer token (native apps, local server) or Cloudflare Access (browser).
+  // Auth: every app (web, Android, desktop) sends the sync token. Cloudflare Access can
+  // additionally guard the web pages, but the API never trusts a header it can't verify.
   app.use('/api/*', async (c, next) => {
     if (c.req.method === 'OPTIONS' || c.req.path === '/api/health') return next();
     if (c.env.DEV_OPEN === '1') return next();
     const token = c.env.SYNC_TOKEN;
     const auth = c.req.header('Authorization') ?? '';
-    if (token && auth.startsWith('Bearer ') && timingSafeEqual(auth.slice(7), token)) return next();
-    const email = (c.req.header('Cf-Access-Authenticated-User-Email') ?? '').toLowerCase();
-    const allowedEmails = (c.env.ALLOWED_EMAILS ?? '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
-    if (email && allowedEmails.includes(email)) return next();
+    if (token && token.length >= 16 && auth.startsWith('Bearer ') && timingSafeEqual(auth.slice(7), token)) return next();
     return c.json({ error: 'unauthorized' }, 401);
   });
 

@@ -9,13 +9,13 @@ const migDir = join(__dirname, '..', 'migrations');
 const migrations = readdirSync(migDir).sort().map((f) => readFileSync(join(migDir, f), 'utf8'));
 
 function setup(extra: Record<string, string> = {}) {
-  const env = { DB: sqliteD1(':memory:', migrations), FILES: memoryBucket(), SYNC_TOKEN: 'secret-token', ALLOWED_ORIGINS: 'http://localhost:5173', ...extra };
+  const env = { DB: sqliteD1(':memory:', migrations), FILES: memoryBucket(), SYNC_TOKEN: 'secret-token-0123456789', ALLOWED_ORIGINS: 'http://localhost:5173', ...extra };
   const app = createApp();
   const call = (path: string, init: RequestInit = {}, auth = true): Promise<Response> =>
     Promise.resolve(app.fetch(
       new Request(`http://x${path}`, {
         ...init,
-        headers: { ...(auth ? { Authorization: 'Bearer secret-token' } : {}), 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+        headers: { ...(auth ? { Authorization: 'Bearer secret-token-0123456789' } : {}), 'Content-Type': 'application/json', ...(init.headers ?? {}) },
       }),
       env,
     ));
@@ -29,10 +29,15 @@ describe('api', () => {
     expect((await call('/api/health', {}, false)).status).toBe(200);
   });
 
-  it('accepts Cloudflare Access emails on the allow list only', async () => {
-    const { call } = setup({ ALLOWED_EMAILS: 'me@example.com' });
-    expect((await call('/api/sync/pull', { headers: { 'Cf-Access-Authenticated-User-Email': 'me@example.com' } }, false)).status).toBe(200);
-    expect((await call('/api/sync/pull', { headers: { 'Cf-Access-Authenticated-User-Email': 'x@example.com' } }, false)).status).toBe(401);
+  it('never trusts an identity header, only the token', async () => {
+    const { call } = setup();
+    expect((await call('/api/sync/pull', { headers: { 'Cf-Access-Authenticated-User-Email': 'me@example.com' } }, false)).status).toBe(401);
+    expect((await call('/api/sync/pull', { headers: { Authorization: 'Bearer wrong-token-0123456789' } }, false)).status).toBe(401);
+  });
+
+  it('refuses everything when no token is configured', async () => {
+    const { call } = setup({ SYNC_TOKEN: '' });
+    expect((await call('/api/sync/pull')).status).toBe(401);
   });
 
   it('pushes, detects stale writes and pulls in order', async () => {
