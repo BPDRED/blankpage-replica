@@ -1,0 +1,39 @@
+name: Web preview (GitHub Pages)
+
+# Publishes the web app to GitHub Pages so you can open it from a link.
+# Only runs when started by hand from the Actions tab. Note: a GitHub Pages site
+# can be opened by anyone who has the link, even when the repository is private.
+# The app keeps your pages in your own browser; nothing you write is on that site.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build for the Pages sub-path
+        run: BASE=/${{ github.event.repository.name }}/ npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

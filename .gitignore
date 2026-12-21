@@ -9,3 +9,4 @@ apps/android/android/app/build/
 apps/android/android/.gradle/
 coverage/
 apps/api/.local/
+apps/web/dist-app/

@@ -1,0 +1,10 @@
+{
+  "appId": "com.bpdred.page",
+  "appName": "Page",
+  "webDir": "../web/dist-app",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false, "captureInput": true },
+  "plugins": {
+    "Keyboard": { "resize": "body", "resizeOnFullScreen": true }
+  }
+}

@@ -33,6 +33,8 @@ import { ConflictView, HistoryPanel, Preview, SharePanel, ShortcutsPanel, SmartF
 import { SyncDialog } from './components/SyncDialog';
 import { AskHost, ToastHost, ask, askText, confirmDialog, toast, useMenu, type MenuEntry } from './components/ui';
 import { dictationSupported } from './lib/dictation';
+import { saveFile } from './lib/files';
+import { setupNativeApp } from './lib/native';
 
 type Panel = 'history' | 'share' | 'shortcuts' | null;
 
@@ -98,8 +100,19 @@ export function App() {
     }
     const onNew = () => void newPage();
     const onShared = (e: Event) => void newPage((e as CustomEvent<string>).detail);
+    const onSharedFile = async (e: Event) => {
+      const d = (e as CustomEvent<{ name: string; type: string; data: string }>).detail;
+      const bytes = Uint8Array.from(atob(d.data), (c) => c.charCodeAt(0));
+      const id = await saveFile(new Blob([bytes], { type: d.type }), d.name);
+      await newPage(`![${d.name.replace(/[[\]]/g, '')}](file:${id})`);
+    };
     window.addEventListener('bp:new-page', onNew);
     window.addEventListener('bp:shared-text', onShared);
+    window.addEventListener('bp:shared-file', onSharedFile);
+    // Native apps wait for this before sending shared content or menu commands.
+    (window as unknown as { __bpReady: boolean }).__bpReady = true;
+    window.dispatchEvent(new Event('bp:ready'));
+    setupNativeApp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [records]);
 
@@ -188,6 +201,36 @@ export function App() {
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [run, preview, panel]);
+
+  // Commands from the desktop app's native menu ("cmd:newPage", "fmt:bold", ...).
+  useEffect(() => {
+    const onMenu = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const ed = editorRef.current?.editor;
+      if (id.startsWith('cmd:')) return run(id.slice(4) as CommandId);
+      if (!ed) return;
+      const c = ed.chain().focus();
+      const fmt: Record<string, () => unknown> = {
+        'fmt:bold': () => c.toggleBold().run(),
+        'fmt:italic': () => c.toggleItalic().run(),
+        'fmt:underline': () => c.toggleUnderline().run(),
+        'fmt:strike': () => c.toggleStrike().run(),
+        'fmt:code': () => c.toggleCode().run(),
+        'fmt:h1': () => c.toggleHeading({ level: 1 }).run(),
+        'fmt:h2': () => c.toggleHeading({ level: 2 }).run(),
+        'fmt:h3': () => c.toggleHeading({ level: 3 }).run(),
+        'fmt:bullet': () => c.toggleBulletList().run(),
+        'fmt:numbered': () => c.toggleOrderedList().run(),
+        'fmt:checklist': () => c.toggleTaskList().run(),
+        'fmt:quote': () => c.toggleBlockquote().run(),
+        'fmt:divider': () => c.setHorizontalRule().run(),
+        'fmt:link': () => editorRef.current?.promptLink(),
+      };
+      fmt[id]?.();
+    };
+    window.addEventListener('bp:menu', onMenu);
+    return () => window.removeEventListener('bp:menu', onMenu);
+  }, [run]);
 
   // Header fades while typing and comes back on mouse move.
   useEffect(() => {

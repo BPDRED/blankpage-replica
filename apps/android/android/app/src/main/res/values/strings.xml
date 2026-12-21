@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Page</string>
+    <string name="title_activity_main">Page</string>
+    <string name="package_name">com.bpdred.page</string>
+    <string name="custom_url_scheme">com.bpdred.page</string>
+    <string name="shortcut_new_page">New page</string>
+</resources>

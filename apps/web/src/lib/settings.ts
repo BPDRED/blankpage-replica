@@ -71,14 +71,14 @@ export function useSettings(): Settings {
 
 export function applyTheme() {
   const t = current.theme;
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = t === 'dark' || (t === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches);
   const root = document.documentElement;
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.font = current.font;
   root.dataset.size = current.size;
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 }
 

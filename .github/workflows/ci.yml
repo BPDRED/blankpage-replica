@@ -1,0 +1,48 @@
+name: CI
+
+# Tests and a web build on every pull request and on pushes to main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests (sync engine, API, web)
+        run: npm test
+      - name: Build the web app
+        run: npm run build
+      - name: End-to-end test in Chrome (two devices syncing)
+        run: |
+          (cd apps/web && npx vite preview --port 4173 --strictPort &) 
+          (cd apps/api && DATA_DIR=/tmp/e2e-data npm run local &)
+          sleep 6
+          CHROME_PATH=$(which google-chrome || which chromium) SHOTS=e2e-shots node apps/web/e2e/run.mjs
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: e2e-shots
+          if-no-files-found: ignore
+      - name: Keep the web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: apps/web/dist
