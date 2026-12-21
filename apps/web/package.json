@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "build:app": "tsc -p tsconfig.json --noEmit && BASE=./ NO_PWA=1 vite build --outDir dist-app"
+    "build:app": "tsc -p tsconfig.json --noEmit && vite build --mode app --outDir dist-app"
   },
   "dependencies": {
     "@bp/core": "0.1.0",

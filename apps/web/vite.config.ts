@@ -2,18 +2,17 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// BASE lets the same build run at a sub-path (GitHub Pages preview) or at the root (Cloudflare Pages, apps).
-const base = process.env.BASE ?? '/';
-
-export default defineConfig({
-  base,
+// `--mode app` builds for the Android and desktop apps: relative paths, no service worker.
+// BASE lets the web build run at a sub-path (GitHub Pages preview) or at the root (Cloudflare Pages).
+export default defineConfig(({ mode }) => ({
+  base: mode === 'app' ? './' : (process.env.BASE ?? '/'),
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       // The native apps bundle the files themselves; the service worker is for the web app.
-      disable: process.env.NO_PWA === '1',
+      disable: mode === 'app' || process.env.NO_PWA === '1',
       manifest: {
         name: 'Page',
         short_name: 'Page',
@@ -40,4 +39,4 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.1.0') },
   build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 1500 },
   test: { environment: 'jsdom', setupFiles: ['test/setup.ts'] },
-} as never);
+}) as never);
