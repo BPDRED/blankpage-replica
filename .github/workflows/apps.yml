@@ -1,12 +1,19 @@
 name: Apps
 
 # Builds the Android APK and the macOS and Windows installers.
-# Runs when you start it from the Actions tab, or when you push a tag like v0.1.0
-# (a tag also makes a draft GitHub Release with the files attached).
+# Runs when you start it from the Actions tab, on pull requests that change the apps,
+# or when you push a tag like v0.1.0 (a tag also makes a draft GitHub Release).
+# The macOS job uses the most Actions minutes; remove the pull_request trigger to save them.
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['apps/**', 'packages/**', 'package-lock.json', '.github/workflows/apps.yml']
   push:
     tags: ['v*']
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write

@@ -49,7 +49,7 @@ npm run build && npm run e2e   # real-browser test with two devices (see apps/we
 
 ## Builds
 
-- **Android APK, macOS .dmg, Windows .msi/.exe:** run the **Apps** workflow from the Actions tab (or push a tag like `v0.1.0` to get a draft Release). See [docs/APPS.md](docs/APPS.md).
+- **Android APK, macOS .dmg, Windows .msi/.exe:** built by the **Apps** workflow on pull requests, from the Actions tab, or on a tag like `v0.1.0` (draft Release). See [docs/APPS.md](docs/APPS.md).
 - **Cloudflare (web app, sync server, database, files):** prepared but not connected. See [docs/SETUP-CLOUDFLARE.md](docs/SETUP-CLOUDFLARE.md).
 
 ## Status
