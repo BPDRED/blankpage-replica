@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { titleOf } from '@bp/core';
+import { countWords, titleOf } from '@bp/core';
 import { db, asRecord } from './lib/db';
 import {
   countConflicts,
@@ -72,6 +72,7 @@ export function App() {
     setSettings({ lastPageId: id });
     setPreview(false);
     setHistoryBody(null);
+    setStats({ words: 0, chars: 0 });
     if (isMobile()) setSettings({ sidebarOpen: false });
   }, [currentId]);
 
@@ -356,7 +357,8 @@ export function App() {
 
   // ---------- render ----------
 
-  const words = stats.words;
+  // The counter shows live editor numbers; until the first keystroke it counts the saved text.
+  const words = stats.words || (page && !page.data.locked ? countWords(page.data.body) : 0);
   const goal = page?.data.wordGoal ?? 0;
   const reached = goal > 0 && words >= goal;
   const prevReached = useRef(false);
@@ -448,7 +450,7 @@ export function App() {
                   hooks={{ pickPageLink: (insert) => pickPage(pages, insert) }}
                   onOpenPage={openPage}
                   onTyping={() => setTyping(true)}
-                  onStats={setStats}
+                  onStats={settings.showCounter ? setStats : noop}
                 />
               </div>
             )}
@@ -465,7 +467,7 @@ export function App() {
               </div>
             )}
             <span>
-              {words} words · {stats.chars} characters{goal > 0 ? ` · goal ${goal}` : ''}
+              {words} words · {stats.chars || (page && !page.data.locked ? page.data.body.length : 0)} characters{goal > 0 ? ` · goal ${goal}` : ''}
             </span>
           </div>
         )}
@@ -488,6 +490,8 @@ export function App() {
     </div>
   );
 }
+
+const noop = () => {};
 
 async function pickPage(pages: PageRec[], insert: (id: string, title: string) => void) {
   const r = await ask({ title: 'Link to page', fields: [{ name: 'q', label: 'Page title', placeholder: 'Start typing a title' }], confirm: 'Link' });

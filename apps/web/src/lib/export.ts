@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { fileNameFor, markdownToPlainText, titleOf, type PageData } from '@bp/core';
 import { db } from './db';
 import { allFolders, allPages, type FolderRec } from './actions';
@@ -118,6 +117,7 @@ function folderPath(folders: FolderRec[], id: string | null): string {
 
 /** Zip of every page as Markdown, folders kept as directories, files in files/. */
 export async function exportAll() {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const folders = (await allFolders()).filter((f) => !f.data.deletedAt);
   const used = new Set<string>();

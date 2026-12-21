@@ -7,7 +7,6 @@ import { TaskList, TaskItem } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import { Markdown } from '@tiptap/markdown';
-import { gitHubEmojis } from '@tiptap/extension-emoji';
 import { fileUrl } from './files';
 
 // ---------- a small popup list used by the slash menu, emoji and page-link pickers ----------
@@ -91,7 +90,7 @@ function popupRenderer() {
   };
 }
 
-function menuExtension(name: string, char: string, items: (query: string, editor: Editor) => MenuItem[], startOfLine = false) {
+function menuExtension(name: string, char: string, items: (query: string, editor: Editor) => MenuItem[] | Promise<MenuItem[]>, startOfLine = false) {
   return Extension.create({
     name,
     addProseMirrorPlugins() {
@@ -149,10 +148,13 @@ function filter(items: MenuItem[], q: string) {
 
 // ---------- emoji on ":" ----------
 
-const EMOJI = gitHubEmojis.filter((e) => e.emoji);
+type EmojiData = Array<{ emoji?: string; shortcodes: string[]; tags?: string[] }>;
+let EMOJI: EmojiData | null = null;
 
-function emojiItems(query: string): MenuItem[] {
+/** The emoji list is large, so it loads the first time ":" is typed. */
+async function emojiItems(query: string): Promise<MenuItem[]> {
   if (!query) return [];
+  if (!EMOJI) EMOJI = (await import('@tiptap/extension-emoji')).gitHubEmojis.filter((e) => e.emoji) as EmojiData;
   const q = query.toLowerCase();
   const starts = EMOJI.filter((e) => e.shortcodes.some((s) => s.startsWith(q)));
   const has = EMOJI.filter((e) => !starts.includes(e) && (e.shortcodes.some((s) => s.includes(q)) || e.tags?.some((t) => t.startsWith(q))));
