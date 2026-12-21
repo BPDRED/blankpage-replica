@@ -176,6 +176,7 @@ export async function resolveConflict(store: LocalStore, kind: Kind, id: string,
     case 'both': {
       await store.put({ ...base, data: c.theirs, dirty: false });
       const copy = { ...rec.data, createdAt: now, updatedAt: now, deletedAt: null, purgedAt: null, shareSlug: null } as AnyData;
+      if (kind === 'page' && !(copy as PageData).locked) (copy as PageData).body = markCopy((copy as PageData).body);
       await store.put({ kind, id: choice.newId, rev: 0, data: copy, base: null, dirty: true, conflict: null });
       break;
     }
@@ -183,6 +184,15 @@ export async function resolveConflict(store: LocalStore, kind: Kind, id: string,
       await store.put({ ...base, data: { ...choice.data, updatedAt: now } as AnyData, dirty: true });
       break;
   }
+}
+
+/** Add "(conflict copy)" to the first line so the copy is easy to tell apart. */
+export function markCopy(body: string): string {
+  const lines = body.split('\n');
+  const i = lines.findIndex((l) => l.trim() !== '');
+  if (i < 0) return '(conflict copy)';
+  lines[i] = `${lines[i]} (conflict copy)`;
+  return lines.join('\n');
 }
 
 /** In-memory local store (tests). */

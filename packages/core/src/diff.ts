@@ -103,7 +103,7 @@ export function diffLines(a: string, b: string): DiffOp[] {
 
 /** Count words in a Markdown string (used by history "+N words"). */
 export function countWords(text: string): number {
-  const m = text.replace(/[#>*_`~\-[\]()|]/g, ' ').match(/[\p{L}\p{N}']+/gu);
+  const m = text.replace(/&nbsp;/g, ' ').replace(/[#>*_`~\-[\]()|]/g, ' ').match(/[\p{L}\p{N}']+/gu);
   return m ? m.length : 0;
 }
 

@@ -105,7 +105,7 @@ describe('sync', () => {
       if (keep === 'manual') expect(body(await a.page('p1'))).toBe('from A and B');
       if (keep === 'both') {
         expect(body(await a.page('p1'))).toBe('from A');
-        expect(body(await a.page('p1-copy'))).toBe('from B');
+        expect(body(await a.page('p1-copy'))).toBe('from B (conflict copy)');
       }
       expect(server.all().every((r) => r.rev >= 1)).toBe(true);
     }

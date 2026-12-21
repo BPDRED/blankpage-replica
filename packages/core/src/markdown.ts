@@ -5,6 +5,7 @@ export function markdownToPlainText(md: string): string {
     .split('\n')
     .map((line) =>
       line
+        .replace(/&nbsp;|\u00a0/g, ' ')
         .replace(/^\s{0,3}#{1,6}\s+/, '')
         .replace(/^\s{0,3}>\s?/, '')
         .replace(/^(\s*)[-*+]\s+\[( |x|X)\]\s+/, (_m, s, c) => `${s}${c.trim() ? '☑' : '☐'} `)
@@ -18,7 +19,9 @@ export function markdownToPlainText(md: string): string {
         .replace(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/, '')
         .replace(/<\/?u>/g, ''),
     )
-    .join('\n');
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]+$/gm, '');
 }
 
 /** Safe file name from a page title. */

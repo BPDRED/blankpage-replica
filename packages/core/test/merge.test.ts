@@ -83,5 +83,9 @@ describe('page helpers', () => {
   });
   it('counts words', () => {
     expect(countWords('# Hello world\n- one two')).toBe(4);
+    expect(countWords('a\n\n&nbsp;\n\nb')).toBe(2);
+  });
+  it('skips blank-line markers in titles', () => {
+    expect(titleOf('&nbsp;\n\nReal title')).toBe('Real title');
   });
 });

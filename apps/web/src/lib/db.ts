@@ -83,7 +83,11 @@ export const dexieStore: LocalStore = {
     await db.records.put(toStored(rec));
   },
   async dirty() {
-    return (await db.records.where('d').equals(1).toArray()).map((s) => fromStored(s)!);
+    // A blank page that was never synced stays on this device (it is cleaned up later),
+    // so opening the app on a new device doesn't send "Untitled" pages everywhere.
+    return (await db.records.where('d').equals(1).toArray())
+      .filter((s) => !(s.kind === 'page' && s.rev === 0 && !(s.data as { body: string }).body.replace(/&nbsp;/g, '').trim() && !(s.data as { deletedAt: unknown }).deletedAt))
+      .map((s) => fromStored(s)!);
   },
   getCursor: () => getMeta('cursor', 0),
   setCursor: (c) => setMeta('cursor', c),

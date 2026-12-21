@@ -127,6 +127,7 @@ export function newSmartFolder(now: number, partial: Partial<SmartFolderData> = 
 export function titleOf(body: string): string {
   for (const raw of body.split('\n')) {
     const line = raw
+      .replace(/&nbsp;|\u00a0/g, ' ')
       .replace(/^\s{0,3}(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, '')
       .replace(/[*_~`]/g, '')
       .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
