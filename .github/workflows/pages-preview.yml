@@ -1,10 +1,14 @@
 name: Web preview (GitHub Pages)
 
 # Publishes the web app to GitHub Pages so you can open it from a link.
-# Only runs when started by hand from the Actions tab. Note: a GitHub Pages site
-# can be opened by anyone who has the link, even when the repository is private.
-# The app keeps your pages in your own browser; nothing you write is on that site.
+# Runs on every push to main, and when started by hand from the Actions tab.
+# It does nothing until Pages is turned on (Settings → Pages → Source: GitHub Actions).
+# Note: a GitHub Pages site can be opened by anyone who has the link, even when the
+# repository is private. The app keeps your pages in your own browser; nothing you
+# write is on that site.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
